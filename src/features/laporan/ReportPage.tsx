@@ -274,7 +274,7 @@ function Days({ report }: { report: SalesReport }) {
           {report.byDay.map((day) => (
             <tr
               key={day.date}
-              className={`border-t border-slate-100 ${day.transactions ? '' : 'text-slate-400'}`}
+              className={`border-t border-slate-100 ${day.transactions ? '' : 'text-slate-500'}`}
             >
               <td className="py-1.5">
                 {weekdayShort(day.date)}, {formatDayShort(day.date)}

@@ -29,7 +29,7 @@ export function InstallButton() {
   return (
     <button
       type="button"
-      className="rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold text-white"
+      className="min-h-12 cursor-pointer rounded-xl bg-brand-50 px-3 text-sm font-semibold text-brand-800 ring-1 ring-brand-200 transition-colors select-none hover:bg-brand-100"
       onClick={async () => {
         await installEvent.prompt();
         await installEvent.userChoice;

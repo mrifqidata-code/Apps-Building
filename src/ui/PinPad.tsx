@@ -40,7 +40,7 @@ export function PinPad({
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-5">
+    <div className="mx-auto flex w-full max-w-xs flex-col items-center gap-5 select-none">
       <div className="flex h-6 gap-3" aria-label={`${pin.length} angka dimasukkan`} role="status">
         {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
           <span
@@ -57,12 +57,12 @@ export function PinPad({
             disabled={busy || (key === 'ok' && pin.length < 4)}
             onClick={() => press(key)}
             aria-label={key === 'ok' ? submitLabel : key === 'hapus' ? 'Hapus angka' : key}
-            className={`h-16 rounded-2xl text-2xl font-semibold disabled:opacity-40 ${
+            className={`h-16 cursor-pointer rounded-2xl text-2xl font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
               key === 'ok'
-                ? 'bg-brand-700 text-base text-white'
+                ? 'bg-brand-700 text-base text-white hover:bg-brand-800 active:bg-brand-800'
                 : key === 'hapus'
-                  ? 'bg-slate-100 text-base text-slate-700'
-                  : 'bg-white ring-1 ring-slate-200 active:bg-slate-100'
+                  ? 'bg-slate-100 text-base text-slate-700 hover:bg-slate-200 active:bg-slate-200'
+                  : 'bg-white ring-1 ring-slate-200 hover:bg-slate-50 active:bg-slate-100'
             }`}
           >
             {key === 'ok' ? submitLabel : key === 'hapus' ? '⌫' : key}

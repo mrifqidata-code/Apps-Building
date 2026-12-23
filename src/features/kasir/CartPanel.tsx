@@ -14,6 +14,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
   const navigate = useNavigate();
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editingDiscount, setEditingDiscount] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   if (cart.lines.length === 0) {
     return (
@@ -24,6 +25,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
     );
   }
 
+  const totalQty = cart.lines.reduce((sum, l) => sum + l.qty, 0);
   const totals = priced?.totals;
   const overLimit =
     user?.role === 'cashier' &&
@@ -33,6 +35,38 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
 
   return (
     <div className="flex flex-1 flex-col">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-1.5">
+        <span className="text-sm text-slate-600 tabular-nums">{totalQty} item</span>
+        {confirmClear ? (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setConfirmClear(false)}
+              className="min-h-12 cursor-pointer rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmClear(false);
+                dispatch({ type: 'clear' });
+              }}
+              className="min-h-12 cursor-pointer rounded-lg bg-red-50 px-3 text-sm font-semibold text-red-700 hover:bg-red-100"
+            >
+              Ya, kosongkan
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            className="min-h-12 cursor-pointer rounded-lg px-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50"
+          >
+            Kosongkan
+          </button>
+        )}
+      </div>
       <ul className="flex-1 divide-y divide-slate-100 overflow-y-auto" aria-label="Isi keranjang">
         {(priced?.lines ?? []).map((resolved, i) => {
           const { line } = resolved;
@@ -83,7 +117,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
             </Row>
             <button
               type="button"
-              className="flex min-h-10 items-center justify-between text-left text-brand-800"
+              className="flex min-h-12 cursor-pointer items-center justify-between rounded-lg text-left text-brand-800 transition-colors hover:bg-brand-50/60"
               onClick={() => setEditingDiscount(true)}
             >
               <span className="font-semibold">
@@ -195,12 +229,12 @@ export function QtyStepper({
   onChange: (qty: number) => void;
 }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1 select-none">
       <button
         type="button"
         aria-label={`Kurangi ${label}`}
         onClick={() => onChange(qty - 1)}
-        className="flex size-11 items-center justify-center rounded-full bg-slate-100 text-xl font-bold active:bg-slate-200"
+        className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-xl font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
       >
         −
       </button>
@@ -214,7 +248,7 @@ export function QtyStepper({
         type="button"
         aria-label={`Tambah ${label}`}
         onClick={() => onChange(qty + 1)}
-        className="flex size-11 items-center justify-center rounded-full bg-slate-100 text-xl font-bold active:bg-slate-200"
+        className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-xl font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
       >
         +
       </button>

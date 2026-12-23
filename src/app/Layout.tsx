@@ -50,14 +50,21 @@ export function Layout() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="shrink-0 bg-brand-700 text-white shadow">
-        <div className="flex items-center gap-3 px-4 pt-3 pb-2">
-          <h1 className="flex-1 truncate text-lg font-bold">{store.name}</h1>
+      <header className="shrink-0 border-b border-slate-200/90 bg-white pt-[env(safe-area-inset-top)] text-slate-900">
+        <div className="flex items-center gap-2.5 px-4 pt-3 pb-2">
+          <img
+            src="/pwa-192x192.png"
+            alt=""
+            className="size-8 shrink-0 rounded-lg shadow-xs ring-1 ring-slate-200"
+          />
+          <h1 className="flex-1 truncate text-lg font-bold tracking-tight text-brand-950">
+            {store.name}
+          </h1>
           <InstallButton />
           {user && (
             <button
               type="button"
-              className="flex min-h-10 shrink-0 items-center rounded-full bg-white/15 px-3 text-sm font-semibold"
+              className="flex min-h-12 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-slate-100 px-3.5 text-sm font-semibold text-slate-800 transition-colors select-none hover:bg-slate-200/80 active:bg-slate-200"
               onClick={async () => {
                 await signOut(db);
                 navigate('/masuk');
@@ -69,46 +76,60 @@ export function Layout() {
           )}
           {/* Connection, or sync state once this device is connected to the cloud. */}
           <span
-            className="flex shrink-0 items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm"
+            className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ring-1 ${
+              tone === 'ok'
+                ? 'bg-emerald-50 text-emerald-800 ring-emerald-200/80'
+                : tone === 'wait'
+                  ? 'bg-amber-50 text-amber-900 ring-amber-200/80'
+                  : 'bg-red-50 text-red-800 ring-red-200/80'
+            }`}
             data-testid="status-koneksi"
           >
             <span
               aria-hidden
-              className={`size-2.5 rounded-full ${
-                tone === 'ok' ? 'bg-emerald-300' : tone === 'wait' ? 'bg-amber-300' : 'bg-red-300'
+              className={`size-2 rounded-full ${
+                tone === 'ok' ? 'bg-emerald-500' : tone === 'wait' ? 'bg-amber-500' : 'bg-red-500'
               }`}
             />
             {syncLabel(sync, online)}
           </span>
         </div>
         {user && (
-          <div className="flex items-center overflow-x-auto px-2">
-            <nav ref={nav} aria-label="Menu utama" className="flex flex-1 gap-1">
-              {links.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.end}
-                  aria-label={
-                    'badge' in link && link.badge
-                      ? `${link.label}, ${link.badge} perlu diisi ulang`
-                      : undefined
-                  }
-                  className={({ isActive }) =>
-                    `flex min-h-12 shrink-0 items-center gap-1.5 border-b-4 px-3 text-sm font-semibold ${
-                      isActive ? 'border-white' : 'border-transparent text-brand-100'
-                    }`
-                  }
-                >
-                  {link.label}
-                  {'badge' in link && link.badge ? (
-                    <span className="flex min-w-5 items-center justify-center rounded-full bg-amber-300 px-1.5 text-xs font-bold text-amber-950 tabular-nums">
-                      {link.badge}
-                    </span>
-                  ) : null}
-                </NavLink>
-              ))}
-            </nav>
+          <div className="relative">
+            <div className="no-scrollbar flex items-center overflow-x-auto px-2 pr-8">
+              <nav ref={nav} aria-label="Menu utama" className="flex flex-1 gap-1">
+                {links.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.end}
+                    aria-label={
+                      'badge' in link && link.badge
+                        ? `${link.label}, ${link.badge} perlu diisi ulang`
+                        : undefined
+                    }
+                    className={({ isActive }) =>
+                      `flex min-h-12 shrink-0 items-center gap-1.5 border-b-[3px] px-3 text-sm font-semibold transition-colors select-none ${
+                        isActive
+                          ? 'border-brand-700 text-brand-800'
+                          : 'border-transparent text-slate-600 hover:text-brand-800'
+                      }`
+                    }
+                  >
+                    {link.label}
+                    {'badge' in link && link.badge ? (
+                      <span className="flex min-w-5 items-center justify-center rounded-full bg-amber-300 px-1.5 text-xs font-bold text-amber-950 tabular-nums">
+                        {link.badge}
+                      </span>
+                    ) : null}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent sm:hidden"
+            />
           </div>
         )}
       </header>

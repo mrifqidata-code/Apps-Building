@@ -29,18 +29,25 @@ export function ProductListPage() {
     return { categories, products };
   }, [store.id]);
   const [editingCategory, setEditingCategory] = useState<Category | 'new' | null>(null);
+  const [search, setSearch] = useState('');
   const stock = useStockLevels(store.id);
 
   if (!data) return null;
+  const normalizedSearch = search.trim().toLowerCase();
+  const visibleProducts = normalizedSearch
+    ? data.products.filter((p) => p.name.toLowerCase().includes(normalizedSearch))
+    : data.products;
   const sections = [
     ...data.categories.map((c) => ({ category: c as Category | null, title: c.name })),
     { category: null, title: 'Tanpa kategori' },
   ]
     .map((s) => ({
       ...s,
-      products: data.products.filter((p) => p.categoryId === (s.category?.id ?? null)),
+      products: visibleProducts.filter((p) => p.categoryId === (s.category?.id ?? null)),
     }))
-    .filter((s) => s.category || s.products.length > 0);
+    .filter((s) =>
+      normalizedSearch ? s.products.length > 0 : s.category || s.products.length > 0,
+    );
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
@@ -51,6 +58,33 @@ export function ProductListPage() {
           + Produk
         </Button>
       </div>
+
+      <div className="relative">
+        <input
+          type="search"
+          aria-label="Cari produk"
+          placeholder="Cari produk…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={`${inputClass} ${search ? 'pr-12' : ''}`}
+        />
+        {search && (
+          <button
+            type="button"
+            aria-label="Hapus pencarian produk"
+            onClick={() => setSearch('')}
+            className="absolute top-0 right-0 flex size-12 cursor-pointer items-center justify-center rounded-r-xl text-xl text-slate-500 transition-colors hover:text-slate-800"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {normalizedSearch && sections.length === 0 && (
+        <p className="rounded-xl bg-white p-6 text-center text-slate-500 ring-1 ring-slate-200">
+          Tidak ada produk yang cocok dengan “{search.trim()}”.
+        </p>
+      )}
 
       {sections.map(({ category, title, products }) => (
         <section key={category?.id ?? 'none'} aria-label={title} className="flex flex-col gap-2">
@@ -121,6 +155,7 @@ function CategorySheet({
   onClose: () => void;
 }) {
   const [name, setName] = useState(category?.name ?? '');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -137,25 +172,35 @@ function CategorySheet({
       title={category ? 'Ubah kategori' : 'Kategori baru'}
       onClose={onClose}
       footer={
-        <div className="flex gap-3">
-          {category && (
+        confirmDelete && category ? (
+          <div className="flex gap-3">
+            <Button onClick={() => setConfirmDelete(false)}>Batal</Button>
             <Button
               variant="danger"
+              className="flex-1"
               onClick={() => run(() => deleteCategory(db, category.id, nowIso()))}
             >
-              Hapus
+              Ya, hapus kategori
             </Button>
-          )}
-          <Button
-            variant="primary"
-            className="flex-1"
-            onClick={() =>
-              run(() => saveCategory(db, storeId, { id: category?.id, name }, nowIso()))
-            }
-          >
-            Simpan
-          </Button>
-        </div>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            {category && (
+              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                Hapus
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              className="flex-1"
+              onClick={() =>
+                run(() => saveCategory(db, storeId, { id: category?.id, name }, nowIso()))
+              }
+            >
+              Simpan
+            </Button>
+          </div>
+        )
       }
     >
       <div className="flex flex-col gap-3">
@@ -167,6 +212,12 @@ function CategorySheet({
             onChange={(e) => setName(e.target.value)}
           />
         </Field>
+        {confirmDelete && (
+          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            Produk di dalam kategori ini tidak ikut terhapus, hanya dipindah ke &quot;Tanpa
+            kategori&quot;.
+          </p>
+        )}
         <ErrorText>{error}</ErrorText>
       </div>
     </Sheet>

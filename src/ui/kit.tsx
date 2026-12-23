@@ -1,15 +1,15 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { formatRupiah, parseRupiah, type Bps, type Rupiah } from '../domain/money';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    'bg-brand-700 text-white active:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-500',
+    'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-500',
   secondary:
-    'bg-white text-slate-800 ring-1 ring-slate-300 active:bg-slate-100 disabled:text-slate-400',
-  danger: 'bg-white text-red-700 ring-1 ring-red-200 active:bg-red-50',
-  ghost: 'text-brand-800 active:bg-brand-50',
+    'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50 active:bg-slate-100 disabled:text-slate-400',
+  danger: 'bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50 active:bg-red-50',
+  ghost: 'text-brand-800 hover:bg-brand-50 active:bg-brand-50',
 };
 
 export function Button({
@@ -21,11 +21,14 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors duration-150 select-none disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
 }
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Bottom sheet on phones, centered dialog on larger screens. */
 export function Sheet({
@@ -39,20 +42,54 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const dialogRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.contains(document.activeElement)) {
+      dialog.focus();
+    }
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !dialog) return;
+      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+      if (focusables.length === 0) {
+        e.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previous?.focus();
+    };
   }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
       <div className="absolute inset-0 bg-slate-900/50" aria-hidden onClick={onClose} />
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:max-w-lg sm:rounded-2xl"
+        tabIndex={-1}
+        className="relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white shadow-xl outline-none sm:max-w-lg sm:rounded-2xl"
       >
         <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="flex-1 text-lg font-bold">{title}</h2>
@@ -60,13 +97,23 @@ export function Sheet({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="flex size-12 items-center justify-center rounded-full text-2xl text-slate-500 active:bg-slate-100"
+            className="flex size-12 cursor-pointer items-center justify-center rounded-full text-2xl text-slate-500 transition-colors hover:bg-slate-100 active:bg-slate-100"
           >
             ×
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
-        {footer && <footer className="border-t border-slate-100 p-4">{footer}</footer>}
+        <div
+          className={`flex-1 overflow-y-auto px-4 pt-4 ${
+            footer ? 'pb-4' : 'pb-[max(1rem,env(safe-area-inset-bottom))]'
+          }`}
+        >
+          {children}
+        </div>
+        {footer && (
+          <footer className="border-t border-slate-100 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </footer>
+        )}
       </section>
     </div>
   );
@@ -172,7 +219,7 @@ export function FilePickerButton({
   accept?: string;
 }) {
   return (
-    <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-white px-4 font-semibold text-slate-800 ring-1 ring-slate-300 active:bg-slate-100">
+    <label className="inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-white px-4 font-semibold text-slate-800 ring-1 ring-slate-300 transition-colors select-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600 hover:bg-slate-50 active:bg-slate-100">
       {label}
       <input
         type="file"

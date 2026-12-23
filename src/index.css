@@ -1,28 +1,29 @@
 @import 'tailwindcss';
 /*
- * Poppins, bundled with the app (not loaded from Google Fonts) so it also
+ * Inter, bundled with the app (not loaded from Google Fonts) so it also
  * shows offline. Only the weights the UI uses: normal, semibold, bold.
  */
-@import '@fontsource/poppins/latin-400.css';
-@import '@fontsource/poppins/latin-600.css';
-@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
 @theme {
-  /* Reqap blue, taken from the logo (navy wordmark #123764, blues #2c72b3–#2e95e0). */
-  --color-brand-50: #eef6fd;
-  --color-brand-100: #d8eafb;
-  --color-brand-200: #b3d5f5;
-  --color-brand-300: #7fb8ec;
-  --color-brand-400: #4a9ae2;
-  --color-brand-500: #2a80cf;
-  --color-brand-600: #2569b5;
-  --color-brand-700: #1f5596;
-  --color-brand-800: #1a4479;
-  --color-brand-900: #123764;
-  --color-brand-950: #0b2240;
+  /* Reqap blue palette tuned to the ReQap wordmark logo, paired with a warm paper canvas. */
+  --color-canvas: #f5f5f2;
+  --color-brand-50: #edf5fd;
+  --color-brand-100: #d6e9fb;
+  --color-brand-200: #afd3f6;
+  --color-brand-300: #7ab6ee;
+  --color-brand-400: #4897e3;
+  --color-brand-500: #287ccf;
+  --color-brand-600: #2063b0;
+  --color-brand-700: #1a4e8c;
+  --color-brand-800: #143d6e;
+  --color-brand-900: #0f2e54;
+  --color-brand-950: #091d38;
 
   --font-sans:
-    'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial,
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial,
     sans-serif;
 }
 
@@ -33,11 +34,38 @@ body,
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
-  /* Cashiers tap fast; avoid accidental text selection and double-tap zoom. */
+  @apply bg-canvas text-slate-900 antialiased;
+  /* Cashiers tap fast; avoid tap flash and double-tap zoom while keeping reports/help selectable. */
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  user-select: none;
+}
+
+/* Keyboard focus visibility across all interactive controls, including dark brand headers. */
+:is(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+[data-surface='brand'] :is(a, button):focus-visible {
+  outline-color: #ffffff;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /*

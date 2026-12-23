@@ -37,7 +37,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // woff2: the Poppins font, so text looks the same offline.
+        // woff2: the Inter font, so text looks the same offline.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         navigateFallback: 'index.html',
       },
