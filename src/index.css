@@ -8,8 +8,8 @@
 @import '@fontsource/inter/latin-700.css';
 
 @theme {
-  /* Reqap blue palette tuned to the ReQap wordmark logo, paired with a warm paper canvas. */
-  --color-canvas: #f5f5f2;
+  /* Reqap blue palette tuned to the ReQap wordmark logo, paired with crisp wondr-style surfaces. */
+  --color-canvas: #f5f7fb;
   --color-brand-50: #edf5fd;
   --color-brand-100: #d6e9fb;
   --color-brand-200: #afd3f6;

@@ -64,7 +64,7 @@ export function ReceiptPage() {
       {id && <CancelSection transactionId={id} />}
 
       {justPaid ? (
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col bg-canvas px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col border-t border-slate-100 bg-white/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xs">
           <Button variant="primary" className="min-h-16 text-xl" onClick={() => navigate('/')}>
             Transaksi baru
           </Button>

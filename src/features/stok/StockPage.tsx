@@ -5,7 +5,6 @@ import type { Product } from '../../db/schema';
 import { toCsv } from '../../domain/csv';
 import { formatStock } from '../../domain/stock';
 import { jakartaDateKey, nowIso } from '../../domain/time';
-import { Button } from '../../ui/kit';
 import { downloadCsv } from '../laporan/download';
 import { OpnameSheet, StockInSheet } from './StockSheets';
 import { STOCK_STATUS_LABELS, STOCK_TONE, useStockRows } from './useStock';
@@ -34,63 +33,85 @@ export function StockPage() {
     );
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">Stok</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-lg font-bold">
+          Stok{' '}
+          {rows.length > 0 && (
+            <span className="text-sm font-normal text-slate-500 tabular-nums">({rows.length})</span>
+          )}
+        </h1>
+        {isOwner && rows.length > 0 && (
+          <button
+            type="button"
+            onClick={exportCsv}
+            className="h-9 cursor-pointer rounded-full bg-white px-3.5 text-xs font-semibold text-slate-800 ring-1 ring-slate-300 transition-colors select-none hover:bg-slate-50 active:bg-slate-100 sm:text-sm"
+          >
+            Ekspor CSV stok
+          </button>
+        )}
+      </div>
+
+      {rows.length > 0 && (
+        <p className="text-xs text-slate-500">
+          {isOwner
+            ? 'Ketuk + Stok masuk saat barang datang, atau Opname untuk hitung ulang stok fisik.'
+            : 'Ketuk + Stok masuk saat barang datang. Hitung ulang stok (Opname) dilakukan oleh pemilik.'}
+        </p>
+      )}
+
       {rows.length === 0 ? (
-        <p className="rounded-2xl bg-white p-4 text-slate-600 ring-1 ring-slate-200">
+        <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200/80">
           Belum ada produk yang dilacak stoknya. Pemilik bisa menyalakan &quot;Lacak stok&quot; di
           halaman Produk, misalnya untuk frozen food atau barang kemasan.
         </p>
       ) : (
-        <ul aria-label="Daftar stok" className="flex flex-col gap-2">
+        <ul
+          aria-label="Daftar stok"
+          className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/80"
+        >
           {rows.map(({ product, onHand, status }) => (
             <li
               key={product.id}
-              className="flex flex-col gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200"
+              className="flex flex-wrap items-center gap-2 px-3 py-2 sm:flex-nowrap"
             >
-              <div className="flex items-center gap-3">
-                <Link
-                  to={`/stok/${product.id}`}
-                  className="flex min-h-12 min-w-0 flex-1 flex-col justify-center"
-                >
-                  <span className="font-semibold">{product.name}</span>
-                  <span className="text-sm text-slate-500">Lihat riwayat</span>
-                </Link>
-                <span
-                  className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold tabular-nums ${STOCK_TONE[status]}`}
-                >
-                  {formatStock(onHand, product.lowStockThreshold)}
+              <Link
+                to={`/stok/${product.id}`}
+                className="flex min-h-10 min-w-0 flex-1 flex-col justify-center"
+              >
+                <span className="truncate text-sm font-semibold text-slate-900">
+                  {product.name}
                 </span>
-              </div>
-              <div className={`grid gap-2 ${isOwner ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                <Button
+                <span className="text-xs text-slate-500">Lihat riwayat</span>
+              </Link>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${STOCK_TONE[status]}`}
+              >
+                {formatStock(onHand, product.lowStockThreshold)}
+              </span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
                   aria-label={`Stok masuk ${product.name}`}
                   onClick={() => setAction({ kind: 'in', product, onHand })}
+                  className="h-10 cursor-pointer rounded-full bg-brand-50 px-3 text-xs font-semibold text-brand-800 ring-1 ring-brand-200 transition-colors select-none hover:bg-brand-100 active:bg-brand-100"
                 >
                   + Stok masuk
-                </Button>
+                </button>
                 {isOwner && (
-                  <Button
+                  <button
+                    type="button"
                     aria-label={`Opname ${product.name}`}
                     onClick={() => setAction({ kind: 'opname', product, onHand })}
+                    className="h-10 cursor-pointer rounded-full bg-white px-3 text-xs font-semibold text-slate-700 ring-1 ring-slate-300 transition-colors select-none hover:bg-slate-50 active:bg-slate-100"
                   >
                     Opname
-                  </Button>
+                  </button>
                 )}
               </div>
             </li>
           ))}
         </ul>
-      )}
-      {!isOwner && rows.length > 0 && (
-        <p className="text-sm text-slate-500">
-          Stok opname (menghitung ulang stok) dilakukan oleh pemilik.
-        </p>
-      )}
-      {isOwner && rows.length > 0 && (
-        <Button onClick={exportCsv} className="self-start">
-          Ekspor CSV stok
-        </Button>
       )}
 
       {action?.kind === 'in' && (

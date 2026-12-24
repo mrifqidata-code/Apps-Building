@@ -35,14 +35,14 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-1.5">
-        <span className="text-sm text-slate-600 tabular-nums">{totalQty} item</span>
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3.5 py-1">
+        <span className="text-xs font-semibold text-slate-500 tabular-nums">{totalQty} item</span>
         {confirmClear ? (
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setConfirmClear(false)}
-              className="min-h-12 cursor-pointer rounded-lg px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              className="h-9 cursor-pointer rounded-lg px-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
             >
               Batal
             </button>
@@ -52,7 +52,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
                 setConfirmClear(false);
                 dispatch({ type: 'clear' });
               }}
-              className="min-h-12 cursor-pointer rounded-lg bg-red-50 px-3 text-sm font-semibold text-red-700 hover:bg-red-100"
+              className="h-9 cursor-pointer rounded-lg bg-red-50 px-2.5 text-xs font-semibold text-red-700 hover:bg-red-100"
             >
               Ya, kosongkan
             </button>
@@ -61,7 +61,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
           <button
             type="button"
             onClick={() => setConfirmClear(true)}
-            className="min-h-12 cursor-pointer rounded-lg px-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-50"
+            className="h-9 cursor-pointer rounded-lg px-2 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50"
           >
             Kosongkan
           </button>
@@ -72,26 +72,29 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
           const { line } = resolved;
           const lineTotals = totals!.lines[i]!;
           return (
-            <li key={line.key} className="flex items-start gap-3 px-4 py-3">
+            <li key={line.key} className="flex items-start gap-2.5 px-3.5 py-2.5">
               <button
                 type="button"
-                className="flex flex-1 flex-col items-start text-left"
+                className="flex flex-1 flex-col items-start text-left text-sm"
                 onClick={() => setEditingKey(line.key)}
                 aria-label={`Ubah ${resolved.product.name}`}
               >
-                <span className="font-semibold">{resolved.product.name}</span>
+                <span className="font-semibold text-slate-900">{resolved.product.name}</span>
                 {resolved.variants.length > 0 && (
-                  <span className="text-sm text-slate-600">
+                  <span className="text-xs text-slate-600">
                     {resolved.variants.map((v) => v.name).join(', ')}
                   </span>
                 )}
-                {line.note && <span className="text-sm text-slate-500 italic">“{line.note}”</span>}
+                {line.note && <span className="text-xs text-slate-500 italic">“{line.note}”</span>}
                 {lineTotals.discountAmount > 0 && (
-                  <span className="text-sm text-emerald-700">
+                  <span className="text-xs text-emerald-700">
                     Diskon -<Money value={lineTotals.discountAmount} />
                   </span>
                 )}
-                <Money value={lineTotals.lineTotal} className="mt-1 font-semibold text-brand-800" />
+                <Money
+                  value={lineTotals.lineTotal}
+                  className="mt-0.5 text-sm font-semibold text-brand-800"
+                />
               </button>
               <QtyStepper
                 label={resolved.product.name}
@@ -103,7 +106,7 @@ export function CartPanel({ onPay }: { onPay?: () => void }) {
         })}
       </ul>
 
-      <div className="flex flex-col gap-2 border-t border-slate-200 bg-white p-4">
+      <div className="flex flex-col gap-1.5 border-t border-slate-200 bg-white p-3.5 text-sm">
         <ErrorText>{pricingError}</ErrorText>
         {pricingError && (
           <Button variant="danger" onClick={() => dispatch({ type: 'clear' })}>
@@ -234,12 +237,12 @@ export function QtyStepper({
         type="button"
         aria-label={`Kurangi ${label}`}
         onClick={() => onChange(qty - 1)}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-xl font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-lg font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
       >
         −
       </button>
       <span
-        className="w-8 text-center text-lg font-semibold tabular-nums"
+        className="w-7 text-center text-base font-semibold tabular-nums"
         aria-label={`Jumlah ${label}`}
       >
         {qty}
@@ -248,7 +251,7 @@ export function QtyStepper({
         type="button"
         aria-label={`Tambah ${label}`}
         onClick={() => onChange(qty + 1)}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-xl font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-lg font-bold transition-colors hover:bg-slate-200 active:bg-slate-200"
       >
         +
       </button>

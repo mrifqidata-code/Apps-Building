@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import cardBg from '../../assets/card-bg.jpg';
 import { useSession } from '../../app/session-context';
 import { useCloudLink } from '../../cloud/hooks';
 import { useSyncStatus } from '../../cloud/sync-manager';
@@ -29,7 +30,7 @@ import { downloadCsv } from './download';
 import { HourChart } from './HourChart';
 import { useReportData, type ReportData } from './useReportData';
 
-const card = 'flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200';
+const card = 'flex flex-col gap-2.5 rounded-2xl bg-white p-3.5 ring-1 ring-slate-200/80';
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
   { kind: 'day', label: 'Harian' },
@@ -53,18 +54,20 @@ export function ReportPage() {
   const isLatest = period.end >= today;
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold">Laporan</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-3 sm:p-4">
+      <h1 className="text-lg font-bold">Laporan</h1>
 
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Jenis laporan">
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Jenis laporan">
         {KINDS.map(({ kind, label }) => (
           <button
             key={kind}
             type="button"
             aria-pressed={period.kind === kind}
             onClick={() => setPeriod(periodContaining(kind, today))}
-            className={`min-h-12 rounded-xl font-semibold ${
-              period.kind === kind ? 'bg-brand-700 text-white' : 'bg-white ring-1 ring-slate-300'
+            className={`h-10 cursor-pointer rounded-full text-sm font-semibold transition-colors ${
+              period.kind === kind
+                ? 'bg-brand-700 text-white'
+                : 'bg-slate-100/90 text-slate-700 hover:bg-brand-50'
             }`}
           >
             {label}
@@ -76,11 +79,11 @@ export function ReportPage() {
           type="button"
           aria-label="Periode sebelumnya"
           onClick={() => setPeriod(movePeriod(period, -1))}
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white text-xl ring-1 ring-slate-300"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-lg ring-1 ring-slate-200 hover:bg-slate-50"
         >
           ‹
         </button>
-        <p className="flex-1 text-center text-lg font-semibold" data-testid="periode">
+        <p className="flex-1 text-center text-sm font-semibold sm:text-base" data-testid="periode">
           {formatPeriod(period)}
         </p>
         <button
@@ -88,7 +91,7 @@ export function ReportPage() {
           aria-label="Periode berikutnya"
           disabled={isLatest}
           onClick={() => setPeriod(movePeriod(period, 1))}
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white text-xl ring-1 ring-slate-300 disabled:text-slate-300"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-white text-lg ring-1 ring-slate-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-300"
         >
           ›
         </button>
@@ -124,66 +127,100 @@ function ReportBody({ data, period }: { data: ReportData; period: Period }) {
 
   return (
     <>
-      <section aria-label="Ringkasan" className="grid grid-cols-2 gap-2">
-        <Tile label="Penjualan bersih" value={formatRupiah(t.netSales)} testId="penjualan-bersih" />
-        <Tile
-          label="Laba kotor"
-          value={formatRupiah(t.grossProfit)}
-          detail={margin === null ? undefined : `Margin ${formatBps(margin)}`}
-          testId="laba-kotor"
-        />
-        <Tile
-          label="Transaksi"
-          value={String(t.transactions)}
-          detail={
-            t.transactions
-              ? `Rata-rata ${formatRupiah(divRound(t.totalReceived, t.transactions))}`
-              : undefined
-          }
-          testId="jumlah-transaksi"
-        />
-        <Tile
-          label="Total diterima"
-          value={formatRupiah(t.totalReceived)}
-          detail={`${t.itemQty} item terjual`}
-        />
+      <section aria-label="Ringkasan" className="flex flex-col gap-2.5">
+        {/* Compact wondr-inspired Reqap blue hero revenue card */}
+        <div
+          className="relative overflow-hidden rounded-2xl bg-brand-800 bg-cover bg-right p-4 text-white shadow-sm"
+          style={{ backgroundImage: `url(${cardBg})` }}
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-brand-950/35 via-brand-900/10 to-transparent"
+          />
+          <div className="relative flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-semibold tracking-wide text-brand-100 uppercase">
+                Penjualan bersih
+              </p>
+              <p
+                className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums sm:text-3xl"
+                data-testid="penjualan-bersih"
+              >
+                {formatRupiah(t.netSales)}
+              </p>
+            </div>
+            {margin !== null && (
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-brand-800 tabular-nums shadow-xs">
+                Margin {formatBps(margin)}
+              </span>
+            )}
+          </div>
+          <div className="relative mt-3 flex items-baseline justify-between border-t border-white/15 pt-2.5">
+            <span className="text-xs text-brand-100">Laba kotor (Untung)</span>
+            <span className="text-lg font-bold tabular-nums" data-testid="laba-kotor">
+              {formatRupiah(t.grossProfit)}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <Tile
+            label="Transaksi"
+            value={String(t.transactions)}
+            detail={
+              t.transactions
+                ? `Rata-rata ${formatRupiah(divRound(t.totalReceived, t.transactions))}`
+                : undefined
+            }
+            testId="jumlah-transaksi"
+            tone="sky"
+          />
+          <Tile
+            label="Total diterima"
+            value={formatRupiah(t.totalReceived)}
+            detail={`${t.itemQty} item terjual`}
+            tone="indigo"
+          />
+        </div>
       </section>
 
-      <section aria-label="Rincian penjualan" className={card}>
-        <h2 className="text-lg font-semibold">Rincian penjualan</h2>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-          <Row label="Penjualan kotor" value={formatRupiah(t.grossSales)} />
-          <Row label="Diskon" value={`−${formatRupiah(t.discount)}`} />
-          {t.serviceAmount > 0 && (
-            <Row label="Biaya layanan" value={formatRupiah(t.serviceAmount)} />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <section aria-label="Rincian penjualan" className={card}>
+          <h2 className="text-base font-bold">Rincian penjualan</h2>
+          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+            <Row label="Penjualan kotor" value={formatRupiah(t.grossSales)} />
+            <Row label="Diskon" value={`−${formatRupiah(t.discount)}`} />
+            {t.serviceAmount > 0 && (
+              <Row label="Biaya layanan" value={formatRupiah(t.serviceAmount)} />
+            )}
+            {t.taxAmount > 0 && <Row label="PB1" value={formatRupiah(t.taxAmount)} />}
+            <Row label="Total diterima" value={formatRupiah(t.totalReceived)} strong />
+            <Row label="Penjualan bersih" value={formatRupiah(t.netSales)} />
+            <Row label="HPP (Modal barang)" value={`−${formatRupiah(t.cost)}`} />
+            <Row label="Laba kotor (Untung)" value={formatRupiah(t.grossProfit)} strong />
+          </dl>
+          <p className="text-xs text-slate-500">
+            Penjualan bersih = harga jual setelah diskon, tanpa biaya layanan dan PB1. Laba kotor =
+            penjualan bersih − HPP.
+            {report.includesTaxInPrices &&
+              ' Untuk harga yang sudah termasuk pajak, layanan dan PB1 dipisahkan dari harganya.'}
+          </p>
+          {report.cancelled.transactions > 0 && (
+            <p className="text-xs text-slate-600">
+              {report.cancelled.transactions} transaksi dibatalkan/direfund (
+              {formatRupiah(report.cancelled.total)}) tidak dihitung.
+            </p>
           )}
-          {t.taxAmount > 0 && <Row label="PB1" value={formatRupiah(t.taxAmount)} />}
-          <Row label="Total diterima" value={formatRupiah(t.totalReceived)} strong />
-          <Row label="Penjualan bersih" value={formatRupiah(t.netSales)} />
-          <Row label="HPP" value={`−${formatRupiah(t.cost)}`} />
-          <Row label="Laba kotor" value={formatRupiah(t.grossProfit)} strong />
-        </dl>
-        <p className="text-sm text-slate-500">
-          Penjualan bersih = harga jual setelah diskon, tanpa biaya layanan dan PB1. Laba kotor =
-          penjualan bersih − HPP.
-          {report.includesTaxInPrices &&
-            ' Untuk harga yang sudah termasuk pajak, layanan dan PB1 dipisahkan dari harganya.'}
-        </p>
-        {report.cancelled.transactions > 0 && (
-          <p className="text-sm text-slate-600">
-            {report.cancelled.transactions} transaksi dibatalkan/direfund (
-            {formatRupiah(report.cancelled.total)}) tidak dihitung.
-          </p>
-        )}
-        {report.missingItems > 0 && (
-          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-            Rincian item {report.missingItems} transaksi belum tersinkron, jadi HPP-nya belum
-            dihitung. Laba kotor akan diperbarui setelah sinkron.
-          </p>
-        )}
-      </section>
+          {report.missingItems > 0 && (
+            <p className="rounded-xl bg-amber-50 p-2.5 text-xs text-amber-900">
+              Rincian item {report.missingItems} transaksi belum tersinkron, jadi HPP-nya belum
+              dihitung. Laba kotor akan diperbarui setelah sinkron.
+            </p>
+          )}
+        </section>
 
-      <PaymentMethods report={report} />
+        <PaymentMethods report={report} />
+      </div>
 
       <section aria-label="Jam ramai" className={card}>
         <h2 className="text-lg font-semibold">Jam ramai</h2>
@@ -203,19 +240,30 @@ function Tile({
   value,
   detail,
   testId,
+  tone = 'white',
 }: {
   label: string;
   value: string;
   detail?: string;
   testId?: string;
+  tone?: 'white' | 'sky' | 'indigo';
 }) {
+  const surface =
+    tone === 'sky'
+      ? 'bg-sky-50/90 ring-sky-200/70'
+      : tone === 'indigo'
+        ? 'bg-indigo-50/80 ring-indigo-200/70'
+        : 'bg-white ring-slate-200';
   return (
-    <div className="flex flex-col gap-1 rounded-2xl bg-white p-4 ring-1 ring-slate-200">
-      <span className="text-sm text-slate-600">{label}</span>
-      <span className="text-xl font-bold sm:text-2xl" data-testid={testId}>
+    <div className={`flex flex-col gap-0.5 rounded-2xl p-3 ring-1 ${surface}`}>
+      <span className="text-xs font-semibold text-slate-600">{label}</span>
+      <span
+        className="text-lg font-bold text-slate-900 tabular-nums sm:text-xl"
+        data-testid={testId}
+      >
         {value}
       </span>
-      {detail && <span className="text-sm text-slate-500">{detail}</span>}
+      {detail && <span className="text-xs text-slate-600">{detail}</span>}
     </div>
   );
 }
@@ -412,15 +460,13 @@ function Exports({ data, period }: { data: ReportData; period: Period }) {
       <p className="text-sm text-slate-600">
         File tersimpan di folder Download. Buka di Google Sheets lewat File → Impor → Upload.
       </p>
-      <div className="grid grid-cols-2 gap-2">
-        {files.map((f, i) => (
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {files.map((f) => (
           <button
             key={f.file}
             type="button"
             onClick={() => downloadCsv(f.file, f.csv())}
-            className={`min-h-12 rounded-xl bg-white px-3 font-semibold text-slate-800 ring-1 ring-slate-300 active:bg-slate-100 ${
-              i === files.length - 1 && files.length % 2 ? 'col-span-2' : ''
-            }`}
+            className="h-10 cursor-pointer rounded-xl bg-white px-3 text-xs font-semibold text-slate-800 ring-1 ring-slate-200 transition-colors hover:bg-slate-50 active:bg-slate-100 sm:text-sm"
           >
             {f.name}
           </button>

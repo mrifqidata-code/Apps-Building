@@ -50,30 +50,57 @@ export function ProductListPage() {
     );
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="flex-1 text-xl font-bold">Produk</h1>
-        <Button onClick={() => setEditingCategory('new')}>+ Kategori</Button>
-        <Button variant="primary" onClick={() => navigate('/produk/baru')}>
+    <main className="mx-auto flex w-full max-w-4xl flex-col gap-3 p-3 sm:p-4">
+      <div className="flex items-center gap-2">
+        <h1 className="flex-1 text-lg font-bold">
+          Produk{' '}
+          <span className="text-sm font-normal text-slate-500 tabular-nums">
+            ({data.products.length})
+          </span>
+        </h1>
+        <button
+          type="button"
+          onClick={() => setEditingCategory('new')}
+          className="h-9 cursor-pointer rounded-full bg-white px-3.5 text-xs font-semibold text-slate-800 ring-1 ring-slate-300 transition-colors select-none hover:bg-slate-50 active:bg-slate-100 sm:text-sm"
+        >
+          + Kategori
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate('/produk/baru')}
+          className="h-9 cursor-pointer rounded-full bg-brand-700 px-3.5 text-xs font-semibold text-white transition-colors select-none hover:bg-brand-800 active:bg-brand-800 sm:text-sm"
+        >
           + Produk
-        </Button>
+        </button>
       </div>
 
       <div className="relative">
+        <svg
+          aria-hidden
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-400"
+        >
+          <path
+            fillRule="evenodd"
+            d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z"
+            clipRule="evenodd"
+          />
+        </svg>
         <input
           type="search"
           aria-label="Cari produk"
           placeholder="Cari produk…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`${inputClass} ${search ? 'pr-12' : ''}`}
+          className={`h-10 w-full rounded-full bg-slate-100/90 pl-9.5 text-sm ring-1 ring-slate-200/70 outline-none select-text focus:bg-white focus:ring-2 focus:ring-brand-600 ${search ? 'pr-10' : 'pr-4'}`}
         />
         {search && (
           <button
             type="button"
             aria-label="Hapus pencarian produk"
             onClick={() => setSearch('')}
-            className="absolute top-0 right-0 flex size-12 cursor-pointer items-center justify-center rounded-r-xl text-xl text-slate-500 transition-colors hover:text-slate-800"
+            className="absolute top-0 right-0 flex size-10 cursor-pointer items-center justify-center rounded-r-full text-lg text-slate-500 transition-colors hover:text-slate-800"
           >
             ×
           </button>
@@ -81,56 +108,84 @@ export function ProductListPage() {
       </div>
 
       {normalizedSearch && sections.length === 0 && (
-        <p className="rounded-xl bg-white p-6 text-center text-slate-500 ring-1 ring-slate-200">
+        <p className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500 ring-1 ring-slate-200/70">
           Tidak ada produk yang cocok dengan “{search.trim()}”.
         </p>
       )}
 
       {sections.map(({ category, title, products }) => (
-        <section key={category?.id ?? 'none'} aria-label={title} className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <h2 className="flex-1 text-lg font-semibold">{title}</h2>
+        <section
+          key={category?.id ?? 'none'}
+          aria-label={title}
+          className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/80"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90 px-3 py-1.5">
+            <h2 className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+              {title}{' '}
+              <span className="font-normal text-slate-500 tabular-nums">({products.length})</span>
+            </h2>
             {category && (
-              <Button variant="ghost" onClick={() => setEditingCategory(category)}>
+              <button
+                type="button"
+                onClick={() => setEditingCategory(category)}
+                className="h-7 cursor-pointer rounded-lg px-2 text-xs font-semibold text-brand-800 transition-colors hover:bg-brand-50"
+              >
                 Ubah
-              </Button>
+              </button>
             )}
           </div>
-          {products.length === 0 && <p className="text-sm text-slate-500">Belum ada produk.</p>}
-          <ul className="flex flex-col gap-2">
-            {products.map((p) => (
-              <li key={p.id}>
-                <Link
-                  to={`/produk/${p.id}`}
-                  className="flex min-h-14 items-center gap-3 rounded-xl bg-white px-4 py-2 ring-1 ring-slate-200 active:bg-slate-50"
-                >
-                  <span className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="font-semibold">{p.name}</span>
-                    {!p.active && (
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-sm text-slate-600">
-                        Nonaktif
-                      </span>
-                    )}
-                    {isThinMargin(p.price, p.cost) && (
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-sm text-amber-900">
-                        Margin tipis
-                      </span>
-                    )}
-                    {p.trackStock && stock && (
-                      <span
-                        className={`rounded px-2 py-0.5 text-sm tabular-nums ${
-                          STOCK_TONE[stockStatus(stock.get(p.id) ?? 0, p.lowStockThreshold)]
-                        }`}
-                      >
-                        {formatStock(stock.get(p.id) ?? 0, p.lowStockThreshold)}
-                      </span>
-                    )}
-                  </span>
-                  <span className="tabular-nums">{formatRupiah(p.price)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {products.length === 0 ? (
+            <p className="px-3 py-3 text-xs text-slate-500">Belum ada produk.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 md:grid md:grid-cols-2 md:divide-y-0">
+              {products.map((p) => (
+                <li key={p.id} className="md:border-b md:border-slate-100 md:odd:border-r">
+                  <Link
+                    to={`/produk/${p.id}`}
+                    className="flex min-h-11 items-center gap-2 px-3 py-1.5 text-sm transition-colors hover:bg-brand-50/40 active:bg-slate-50"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="truncate font-semibold text-slate-900">{p.name}</span>
+                      {!p.active && (
+                        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                          Nonaktif
+                        </span>
+                      )}
+                      {isThinMargin(p.price, p.cost) && (
+                        <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                          Margin tipis
+                        </span>
+                      )}
+                      {p.trackStock && stock && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                            STOCK_TONE[stockStatus(stock.get(p.id) ?? 0, p.lowStockThreshold)]
+                          }`}
+                        >
+                          {formatStock(stock.get(p.id) ?? 0, p.lowStockThreshold)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 font-bold text-brand-800 tabular-nums">
+                      {formatRupiah(p.price)}
+                    </span>
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                      className="size-4 shrink-0 text-slate-300"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
 
