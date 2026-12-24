@@ -22,41 +22,43 @@ export function HelpPage() {
   const { store } = useSession();
   const guide = useMemo(() => parseGuide(guideMarkdown), []);
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-3 sm:p-4">
       <BackToSignIn />
-      <h1 className="text-xl font-bold">Bantuan</h1>
-      <GuideBlocks blocks={guide.intro} />
-      <div className="flex flex-col gap-2">
+      <h1 className="text-lg font-bold">Bantuan</h1>
+      <div className="text-sm text-slate-600">
+        <GuideBlocks blocks={guide.intro} />
+      </div>
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/80">
         {guide.sections.map((section) => (
-          <details
-            key={section.title}
-            className="group rounded-2xl bg-white ring-1 ring-slate-200 open:ring-brand-300"
-          >
-            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 font-semibold">
+          <details key={section.title} className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3.5 py-2 text-sm font-semibold text-slate-900 transition-colors hover:bg-brand-50/40">
               <span className="flex-1">{section.title}</span>
               <span
                 aria-hidden
-                className="text-2xl leading-none text-slate-400 transition group-open:rotate-90"
+                className="text-xl leading-none text-slate-400 transition group-open:rotate-90"
               >
                 ›
               </span>
             </summary>
-            <div className="flex flex-col gap-3 px-4 pb-4 text-slate-700">
+            <div className="flex flex-col gap-2.5 px-3.5 pb-3 text-sm text-slate-700">
               <GuideBlocks blocks={section.blocks} />
             </div>
           </details>
         ))}
       </div>
-      <section aria-label="Hubungi kami" className="flex flex-col gap-3 pt-2">
+      <section aria-label="Hubungi kami" className="flex flex-col gap-2 pt-1">
         <SupportLink
           message={`Halo, saya butuh bantuan memakai Reqap (toko ${store.name}).`}
           label="Hubungi kami lewat WhatsApp"
         />
-        <nav aria-label="Dokumen" className="flex flex-wrap justify-center gap-x-4 text-sm">
-          <Link to="/syarat" className="flex min-h-12 items-center text-brand-800 underline">
+        <nav
+          aria-label="Dokumen"
+          className="flex flex-wrap justify-center gap-x-4 text-xs sm:text-sm"
+        >
+          <Link to="/syarat" className="flex min-h-10 items-center text-brand-800 underline">
             Syarat Layanan
           </Link>
-          <Link to="/privasi" className="flex min-h-12 items-center text-brand-800 underline">
+          <Link to="/privasi" className="flex min-h-10 items-center text-brand-800 underline">
             Kebijakan Privasi
           </Link>
         </nav>

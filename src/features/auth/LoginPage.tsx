@@ -38,9 +38,19 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-full w-full max-w-md flex-col gap-6 p-6">
-      <div className="text-center">
-        <p className="text-sm text-slate-500">{store.name}</p>
-        <h1 className="text-2xl font-bold">{selected ? selected.name : 'Siapa yang bertugas?'}</h1>
+      <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        <img
+          src="/pwa-192x192.png"
+          alt=""
+          className="size-20 rounded-2xl shadow-sm ring-1 ring-brand-200/80"
+        />
+        <p className="text-sm font-semibold text-brand-800">{store.name}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          {selected ? selected.name : 'Siapa yang bertugas?'}
+        </h1>
+        {!selected && (
+          <p className="text-sm text-slate-500">Pilih nama Anda untuk mulai bertugas.</p>
+        )}
       </div>
 
       {selected ? (
@@ -53,18 +63,46 @@ export function LoginPage() {
         />
       ) : (
         <ul className="flex flex-col gap-3" aria-label="Pengguna">
-          {users?.map((u) => (
-            <li key={u.id}>
-              <button
-                type="button"
-                onClick={() => setSelected(u)}
-                className="flex min-h-16 w-full items-center justify-between rounded-2xl bg-white px-5 text-left shadow-sm ring-1 ring-slate-200 active:bg-slate-50"
-              >
-                <span className="text-lg font-semibold">{u.name}</span>
-                <span className="text-sm text-slate-500">{ROLE_LABEL[u.role]}</span>
-              </button>
-            </li>
-          ))}
+          {users?.map((u) => {
+            const initial = u.name.trim().charAt(0).toUpperCase() || '?';
+            const isOwnerRole = u.role === 'owner';
+            return (
+              <li key={u.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelected(u)}
+                  className="flex min-h-18 w-full cursor-pointer items-center gap-4 rounded-2xl bg-white px-4 py-3 text-left shadow-xs ring-1 ring-slate-200 transition-all duration-150 select-none hover:bg-brand-50/40 hover:ring-brand-300 active:scale-[0.99] active:bg-brand-50"
+                >
+                  <span
+                    aria-hidden
+                    className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
+                      isOwnerRole ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {initial}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-base font-semibold text-slate-900">
+                      {u.name}
+                    </span>
+                    <span className="text-sm text-slate-500">{ROLE_LABEL[u.role]}</span>
+                  </span>
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    className="size-5 shrink-0 text-slate-400"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 

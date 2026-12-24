@@ -31,7 +31,7 @@ export function UpdatePrompt() {
       {needRefresh && (
         <button
           type="button"
-          className="rounded-lg bg-brand-500 px-4 py-2 font-semibold"
+          className="min-h-12 shrink-0 cursor-pointer rounded-xl bg-brand-600 px-4 font-semibold text-white transition-colors hover:bg-brand-700 active:bg-brand-700"
           onClick={() => updateServiceWorker(true)}
         >
           Muat ulang
@@ -39,7 +39,7 @@ export function UpdatePrompt() {
       )}
       <button
         type="button"
-        className="rounded-lg px-3 py-2 text-slate-300"
+        className="min-h-12 shrink-0 cursor-pointer rounded-xl px-3 text-slate-200 transition-colors hover:bg-white/10 active:bg-white/10"
         onClick={() => {
           setNeedRefresh(false);
           setOfflineReady(false);

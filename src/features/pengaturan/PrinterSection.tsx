@@ -92,7 +92,7 @@ export function PrinterSection() {
             </Button>
           )}
           <details className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-            <summary className="min-h-10 cursor-pointer font-semibold">
+            <summary className="flex min-h-12 cursor-pointer items-center font-semibold">
               Cara menghubungkan printer
             </summary>
             <ol className="mt-2 list-decimal space-y-1 pl-5">

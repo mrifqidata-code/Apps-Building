@@ -76,9 +76,12 @@ export function PaymentPage() {
         <h1 className="flex-1 text-xl font-bold">Pembayaran</h1>
       </div>
 
-      <div className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200">
-        <p className="text-slate-600">Total bayar</p>
-        <p className="text-4xl font-bold tabular-nums" data-testid="total-bayar">
+      <div className="rounded-2xl bg-gradient-to-b from-brand-50/70 to-white p-5 text-center shadow-xs ring-1 ring-brand-200/80">
+        <p className="text-sm font-semibold text-brand-800">Total bayar</p>
+        <p
+          className="mt-1 text-4xl font-bold tracking-tight text-brand-950 tabular-nums"
+          data-testid="total-bayar"
+        >
           {formatRupiah(total)}
         </p>
       </div>
@@ -93,8 +96,10 @@ export function PaymentPage() {
               setMethod(m);
               setError(null);
             }}
-            className={`min-h-14 rounded-xl text-lg font-semibold ${
-              method === m ? 'bg-brand-700 text-white' : 'bg-white ring-1 ring-slate-300'
+            className={`min-h-14 cursor-pointer rounded-xl text-base font-semibold transition-all duration-150 select-none active:scale-[0.98] sm:text-lg ${
+              method === m
+                ? 'bg-brand-700 text-white shadow-xs'
+                : 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50'
             }`}
           >
             {PAYMENT_LABELS[m]}
@@ -111,10 +116,10 @@ export function PaymentPage() {
                 type="button"
                 aria-pressed={cash === amount}
                 onClick={() => setCash(amount)}
-                className={`min-h-14 rounded-xl text-lg font-semibold tabular-nums ${
+                className={`min-h-14 cursor-pointer rounded-xl text-lg font-semibold tabular-nums transition-all duration-150 select-none active:scale-[0.98] ${
                   cash === amount
-                    ? 'bg-brand-50 ring-2 ring-brand-700'
-                    : 'bg-white ring-1 ring-slate-300'
+                    ? 'bg-brand-50 text-brand-900 ring-2 ring-brand-700'
+                    : 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {i === 0 ? 'Uang pas' : formatRupiah(amount)}
@@ -173,7 +178,7 @@ export function PaymentPage() {
 
       <ErrorText>{error}</ErrorText>
       {/* Stays on screen so the cashier never has to scroll to finish. */}
-      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col bg-slate-50 px-4 pt-2 pb-4">
+      <div className="sticky bottom-0 -mx-4 -mb-4 flex flex-col border-t border-slate-100 bg-white/95 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-xs">
         <Button
           variant="primary"
           className="min-h-16 text-xl"
@@ -181,7 +186,11 @@ export function PaymentPage() {
           onClick={finish}
         >
           {method === 'cash'
-            ? 'Selesaikan'
+            ? cash === null
+              ? 'Pilih uang diterima dulu'
+              : cash < total
+                ? 'Uang masih kurang'
+                : 'Selesaikan'
             : method === 'qris'
               ? 'Pembayaran QRIS diterima'
               : 'Transfer sudah diterima'}
